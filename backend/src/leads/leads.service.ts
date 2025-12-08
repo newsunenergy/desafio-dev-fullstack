@@ -65,10 +65,38 @@ export class LeadsService {
     }
 
     for (const data of extractions) {
-      if (!data.invoice || data.invoice.length !== 12) {
+      if (!data.invoice || data.invoice.length === 0) {
         throw new BadRequestException(
-          `A unidade ${data.unit_key} deve ter exatamente 12 meses de histórico de consumo. Encontrados: ${data.invoice?.length || 0} meses.`,
+          `A unidade ${data.unit_key} não possui histórico de consumo. Verifique se o arquivo está correto.`,
         );
+      }
+
+      this.logger.log(
+        `Unidade ${data.unit_key}: ${data.invoice.length} meses encontrados na resposta da API`,
+      );
+
+      if (data.invoice.length < 12) {
+        throw new BadRequestException(
+          `A unidade ${data.unit_key} deve ter pelo menos 12 meses de histórico de consumo. Encontrados: ${data.invoice.length} meses.`,
+        );
+      }
+
+      if (data.invoice.length > 12) {
+        this.logger.warn(
+          `Unidade ${data.unit_key}: ${data.invoice.length} meses encontrados. Usando os últimos 12 meses.`,
+        );
+        const sortedInvoices = [...data.invoice].sort((a, b) => {
+          const dateA = new Date(a.consumo_date).getTime();
+          const dateB = new Date(b.consumo_date).getTime();
+          return dateB - dateA;
+        });
+        data.invoice = sortedInvoices.slice(0, 12).reverse();
+      } else if (data.invoice.length === 12) {
+        data.invoice.sort((a, b) => {
+          const dateA = new Date(a.consumo_date).getTime();
+          const dateB = new Date(b.consumo_date).getTime();
+          return dateA - dateB;
+        });
       }
     }
 
@@ -225,10 +253,29 @@ export class LeadsService {
       );
 
       if (!isValidMagicPdfResponse(data)) {
+        this.logger.error(
+          `Resposta inválida da API Magic PDF para ${file.originalname}`,
+          data,
+        );
         throw new BadRequestException(
-          `Resposta inválida da API Magic PDF para o arquivo ${file.originalname}.`,
+          `Resposta inválida da API Magic PDF para o arquivo ${file.originalname}. Verifique se o arquivo é uma fatura de energia válida.`,
         );
       }
+
+      this.logger.log(
+        `Dados extraídos do arquivo ${file.originalname}:`,
+        JSON.stringify(
+          {
+            unit_key: data.unit_key,
+            chargingModel: data.chargingModel,
+            phaseModel: data.phaseModel,
+            invoiceCount: data.invoice.length,
+            invoiceDates: data.invoice.map((item) => item.consumo_date),
+          },
+          null,
+          2,
+        ),
+      );
 
       return data;
     } catch (error) {
