@@ -5,19 +5,29 @@ import {
   Body,
   Param,
   UseInterceptors,
-  UploadedFile,
+  UploadedFiles,
+  BadRequestException,
 } from '@nestjs/common';
 import { LeadsService } from './leads.service';
 import { CreateLeadDto } from './dto/create-lead.dto';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { FilesInterceptor } from '@nestjs/platform-express';
 
 @Controller('leads')
 export class LeadsController {
   constructor(private readonly leadsService: LeadsService) {}
 
   @Post()
-  create(@Body() createLeadDto: CreateLeadDto) {
-    return this.leadsService.create(createLeadDto);
+  @UseInterceptors(FilesInterceptor('files'))
+  create(
+    @Body() createLeadDto: CreateLeadDto,
+    @UploadedFiles() files: Array<Express.Multer.File>,
+  ) {
+    if (!files || files.length === 0) {
+      throw new BadRequestException(
+        'É necessário enviar pelo menos uma fatura.',
+      );
+    }
+    return this.leadsService.create(createLeadDto, files);
   }
 
   @Get()
@@ -28,11 +38,5 @@ export class LeadsController {
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.leadsService.findOne(id);
-  }
-
-  @Post('upload-conta')
-  @UseInterceptors(FileInterceptor('file'))
-  uploadPdf(@UploadedFile() file: Express.Multer.File) {
-    return this.leadsService.extractDataFromPdf(file);
   }
 }
