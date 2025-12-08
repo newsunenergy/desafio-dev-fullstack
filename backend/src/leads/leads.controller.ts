@@ -1,6 +1,15 @@
-import { Controller, Get, Post, Body, Param } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  UseInterceptors,
+  UploadedFile,
+} from '@nestjs/common';
 import { LeadsService } from './leads.service';
 import { CreateLeadDto } from './dto/create-lead.dto';
+import { FileInterceptor } from '@nestjs/platform-express';
 
 @Controller('leads')
 export class LeadsController {
@@ -19,5 +28,11 @@ export class LeadsController {
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.leadsService.findOne(id);
+  }
+
+  @Post('upload-conta')
+  @UseInterceptors(FileInterceptor('file'))
+  uploadPdf(@UploadedFile() file: Express.Multer.File) {
+    return this.leadsService.extractDataFromPdf(file);
   }
 }
