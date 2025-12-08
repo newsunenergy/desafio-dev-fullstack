@@ -2,7 +2,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { FileText, Loader2, RefreshCcw, Plus, Zap } from "lucide-react";
+import {
+  FileText,
+  Loader2,
+  RefreshCcw,
+  Plus,
+  Zap,
+  Search,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { api } from "@/lib/api";
@@ -11,6 +19,8 @@ import { type Lead } from "@/types/lead";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Modal } from "@/components/ui/modal";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Table,
   TableBody,
@@ -20,28 +30,66 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
+interface FilterParams {
+  nome?: string;
+  email?: string;
+  codigoDaUnidadeConsumidora?: string;
+}
+
 export default function ListagemPage() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
-
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
+
+  const [filters, setFilters] = useState<FilterParams>({
+    nome: "",
+    email: "",
+    codigoDaUnidadeConsumidora: "",
+  });
 
   async function fetchLeads() {
     setLoading(true);
     try {
-      const response = await api.get<Lead[]>("/leads");
+      const params = new URLSearchParams();
+      if (filters.nome) params.append("nome", filters.nome);
+      if (filters.email) params.append("email", filters.email);
+      if (filters.codigoDaUnidadeConsumidora) {
+        params.append(
+          "codigoDaUnidadeConsumidora",
+          filters.codigoDaUnidadeConsumidora
+        );
+      }
+
+      const queryString = params.toString();
+      const url = queryString ? `/leads?${queryString}` : "/leads";
+
+      const response = await api.get<Lead[]>(url);
       setLeads(response.data);
     } catch (error) {
-      console.error("Erro ao buscar leads:", error);
       toast.error("Não foi possível carregar as simulações.");
     } finally {
       setLoading(false);
     }
   }
 
+  function handleFilterChange(field: keyof FilterParams, value: string) {
+    setFilters((prev) => ({ ...prev, [field]: value }));
+  }
+
+  function clearFilters() {
+    setFilters({
+      nome: "",
+      email: "",
+      codigoDaUnidadeConsumidora: "",
+    });
+  }
+
   useEffect(() => {
     fetchLeads();
   }, []);
+
+  const hasActiveFilters =
+    !!filters.nome || !!filters.email || !!filters.codigoDaUnidadeConsumidora;
 
   return (
     <main className="min-h-screen bg-gray-50 py-10 px-4">
@@ -69,6 +117,85 @@ export default function ListagemPage() {
             </Link>
           </div>
         </div>
+
+        {/* Filtros */}
+        <Card>
+          <CardContent className="p-6">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-semibold flex items-center gap-2">
+                  <Search className="w-5 h-5" /> Filtros
+                </h2>
+                {hasActiveFilters && (
+                  <Button
+                    variant="ghost"
+                    onClick={clearFilters}
+                    className="text-gray-500"
+                  >
+                    <X className="w-4 h-4 mr-1" /> Limpar
+                  </Button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="filter-nome">Nome</Label>
+                  <Input
+                    id="filter-nome"
+                    placeholder="Buscar por nome..."
+                    value={filters.nome}
+                    onChange={(e) => handleFilterChange("nome", e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") fetchLeads();
+                    }}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="filter-email">Email</Label>
+                  <Input
+                    id="filter-email"
+                    type="email"
+                    placeholder="Buscar por email..."
+                    value={filters.email}
+                    onChange={(e) =>
+                      handleFilterChange("email", e.target.value)
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") fetchLeads();
+                    }}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="filter-codigo">Código da Unidade</Label>
+                  <Input
+                    id="filter-codigo"
+                    placeholder="Buscar por código..."
+                    value={filters.codigoDaUnidadeConsumidora}
+                    onChange={(e) =>
+                      handleFilterChange(
+                        "codigoDaUnidadeConsumidora",
+                        e.target.value
+                      )
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") fetchLeads();
+                    }}
+                  />
+                </div>
+              </div>
+
+              <Button
+                onClick={fetchLeads}
+                disabled={loading}
+                className="w-full md:w-auto"
+              >
+                <Search className="w-4 h-4 mr-2" /> Buscar
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
 
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20">

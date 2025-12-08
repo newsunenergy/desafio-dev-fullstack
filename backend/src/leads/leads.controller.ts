@@ -4,12 +4,14 @@ import {
   Post,
   Body,
   Param,
+  Query,
   UseInterceptors,
   UploadedFiles,
   BadRequestException,
 } from '@nestjs/common';
 import { LeadsService } from './leads.service';
 import { CreateLeadDto } from './dto/create-lead.dto';
+import { FilterLeadsDto } from './dto/filter-leads.dto';
 import { FilesInterceptor } from '@nestjs/platform-express';
 
 @Controller('leads')
@@ -31,8 +33,8 @@ export class LeadsController {
   }
 
   @Get()
-  findAll() {
-    return this.leadsService.findAll();
+  findAll(@Query() filters: FilterLeadsDto) {
+    return this.leadsService.findAll(filters);
   }
 
   @Get(':id')

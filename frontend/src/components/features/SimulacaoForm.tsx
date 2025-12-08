@@ -38,9 +38,7 @@ export function SimulacaoForm() {
         formData.append("files", arquivo);
       });
 
-      console.log("Enviando FormData...");
-
-      await api.post("/simulacoes", formData, {
+      await api.post("/leads", formData, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
@@ -48,12 +46,11 @@ export function SimulacaoForm() {
 
       toast.success("Simulação enviada! Estamos processando suas faturas.");
     } catch (error) {
-      console.error(error);
-
       let errorMessage = "Erro ao enviar simulação. Tente novamente.";
 
       if (axios.isAxiosError(error)) {
-        errorMessage = error.response?.data?.message || errorMessage;
+        const responseData = error.response?.data as { message?: string } | undefined;
+        errorMessage = responseData?.message || errorMessage;
       } else if (error instanceof Error) {
         errorMessage = error.message;
       }
