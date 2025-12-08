@@ -71,7 +71,11 @@ export class LeadsService {
   findAll() {
     return this.prisma.lead.findMany({
       include: {
-        unidades: true,
+        unidades: {
+          include: {
+            historicoDeConsumoEmKWH: true,
+          },
+        },
       },
       orderBy: {
         createdAt: 'desc',
