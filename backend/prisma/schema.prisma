@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Lead {
+  id           String   @id @default(uuid())
+  nomeCompleto String
+  email        String   @unique
+  telefone     String
+  createdAt    DateTime @default(now())
+
+  unidades Unidade[]
+
+  @@index([nomeCompleto])
+}
+
+model Unidade {
+  id                         String @id @default(uuid())
+  leadId                     String
+  codigoDaUnidadeConsumidora String
+  modeloFasico               String
+  enquadramento              String
+
+  lead                    Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  historicoDeConsumoEmKWH Consumo[]
+
+  @@index([leadId])
+  @@index([codigoDaUnidadeConsumidora])
+}
+
+model Consumo {
+  id                    String   @id @default(uuid())
+  unidadeId             String
+  consumoForaPontaEmKWH Float
+  mesDoConsumo          DateTime
+
+  unidade Unidade @relation(fields: [unidadeId], references: [id], onDelete: Cascade)
+
+  @@index([unidadeId])
+}

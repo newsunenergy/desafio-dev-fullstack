@@ -133,7 +133,7 @@ export interface InformacaoDaFatura {
 #
 
 # Comece
-O processo do desafio deve ser: <br />
+O processo do desafio deve ser: 
 
 + Faça o fork do desafio.
 + Crie um PROJECT.md com a explicação de como devemos executar o projeto e com o máximo de detalhes possível do que foi feito.
