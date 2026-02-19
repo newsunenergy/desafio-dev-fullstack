@@ -1,88 +1,30 @@
-# ⚡ Desafio Fullstack - Sistema de Compensação Energética
+# ⚡ Sistema de Compensação Energética
 
-> **Status**: ✅ Desenvolvimento Completo - Pronto para Produção
+Sistema fullstack para simulação de compensação energética desenvolvido com **Clean Architecture**, **DDD Tático** e **Docker**.
 
 ## 📋 Sobre o Projeto
 
-Sistema fullstack completo de simulação de compensação energética desenvolvido com **Clean Architecture**, **DDD Tático** e **melhores práticas de desenvolvimento**.
+Aplicação que permite o upload de contas de energia em PDF, processa automaticamente os dados através de uma API externa e armazena as informações seguindo regras de negócio rigorosas.
 
-O sistema permite que usuários façam upload de contas de energia em PDF, que são automaticamente processadas por uma API externa, e todas as informações são armazenadas seguindo regras de negócio rigorosas.
+### Funcionalidades
 
-## 🎯 Funcionalidades
+- ✅ Upload de múltiplas contas de energia (PDF)
+- ✅ Processamento automático de PDFs via API externa
+- ✅ Validação de dados em frontend e backend
+- ✅ Listagem de simulações com filtros avançados
+- ✅ Visualização detalhada com histórico de consumo
+- ✅ Cálculo automático de consumo total
+- ✅ Tratamento global de erros
+- ✅ Ambiente Docker completo
 
-✅ Upload de múltiplas contas de energia (PDF)  
-✅ Processamento automático via API externa  
-✅ Validação de dados no frontend e backend  
-✅ Listagem de simulações com filtros avançados  
-✅ Visualização detalhada de cada simulação  
-✅ Tratamento global de erros  
-✅ Logging estruturado  
-✅ Docker para desenvolvimento e produção  
-
-## 🏗️ Arquitetura
-
-### Backend - Clean Architecture + DDD
-
-```
-src/
-├── domain/              # Camada de Domínio
-│   ├── entities/        # Entidades com regras de negócio
-│   ├── value-objects/   # Value Objects (Email, Telefone)
-│   ├── repositories/    # Interfaces de repositório
-│   └── exceptions/      # Exceções de domínio
-├── application/         # Camada de Aplicação
-│   ├── use-cases/       # Casos de uso (CriarLead, ListarLeads, etc)
-│   └── dtos/            # Data Transfer Objects
-├── infra/               # Camada de Infraestrutura
-│   ├── database/        # Prisma + MySQL
-│   ├── repositories/    # Implementações concretas
-│   ├── external/        # Integrações externas (Magic PDF)
-│   ├── filters/         # Filtros de exceção
-│   └── interceptors/    # Interceptors (Logging)
-└── presentation/        # Camada de Apresentação
-    └── controllers/     # Controllers REST
-```
-
-### Frontend - Next.js 14
-
-```
-src/
-├── app/                 # Pages (App Router)
-│   ├── simular/         # Formulário de criação
-│   └── listagem/        # Tabela com filtros
-├── components/          # Componentes reutilizáveis
-├── services/            # Integração com API
-├── types/               # Tipos TypeScript
-└── lib/                 # Utilitários e validações
-```
-
-## 🚀 Stack Tecnológica
-
-### Backend
-- **Node.js 20+** + **TypeScript**
-- **NestJS** - Framework enterprise
-- **Prisma ORM** - Type-safe database client
-- **MySQL 8.0** - Banco de dados relacional
-- **class-validator** - Validação de DTOs
-- **Axios** - Cliente HTTP
-- **Docker** - Containerização
-
-### Frontend
-- **Next.js 14+** - React framework com App Router
-- **TypeScript** - Type safety
-- **TailwindCSS** - Utility-first CSS
-- **React Hook Form** - Gerenciamento de formulários
-- **Zod** - Schema validation
-- **Axios** - Cliente HTTP
-
-## 📦 Instalação e Execução
+## 🚀 Como Executar
 
 ### Pré-requisitos
-- Node.js 20+
-- Docker e Docker Compose
-- Git
 
-### Opção 1: Com Docker (Recomendado)
+- Docker e Docker Compose instalados
+- Portas 3000, 3001 e 3306 disponíveis
+
+### Instalação
 
 ```bash
 # Clone o repositório
@@ -92,332 +34,179 @@ cd desafio-dev-fullstack
 # Inicie todos os serviços
 docker-compose up -d
 
-# Acesse:
-# Frontend: http://localhost:3000
-# Backend: http://localhost:3001
-# MySQL: localhost:3306
+# Aguarde todos os containers ficarem healthy (cerca de 1 minuto)
+docker ps
 ```
 
-### Opção 2: Desenvolvimento Local
+### Acesso
 
-#### Backend
-```bash
-cd backend
+- **Frontend**: http://localhost:3000
+- **Backend API**: http://localhost:3001
+- **MySQL**: localhost:3306
 
-# Instalar dependências
-npm install
-
-# Configurar variáveis de ambiente
-cp .env.example .env
-
-# Gerar Prisma Client
-npx prisma generate
-
-# Rodar migrations
-npx prisma migrate dev
-
-# Iniciar em modo desenvolvimento
-npm run start:dev
-```
-
-#### Frontend
-```bash
-cd frontend
-
-# Instalar dependências
-npm install
-
-# Configurar variáveis de ambiente
-cp .env.example .env
-
-# Iniciar em modo desenvolvimento
-npm run dev
-```
-
-### Script Auxiliar
+### Comandos Úteis
 
 ```bash
-# Tornar executável
-chmod +x dev.sh
+# Ver logs
+docker-compose logs -f
 
-# Executar
-./dev.sh
+# Parar serviços
+docker-compose down
+
+# Rebuild completo
+docker-compose down -v
+docker-compose up -d --build
 ```
+
+## 🏗️ Arquitetura
+
+### Backend (NestJS + Clean Architecture)
+
+```
+src/
+├── domain/              # Entidades, Value Objects, Interfaces
+├── application/         # Use Cases, DTOs
+├── infra/              # Prisma, Repositórios, APIs Externas
+└── presentation/       # Controllers REST
+```
+
+**Stack**: Node.js 20, TypeScript, NestJS, Prisma ORM, MySQL 8.0
+
+### Frontend (Next.js 14)
+
+```
+src/
+├── app/                # Pages (App Router)
+├── components/         # Componentes reutilizáveis
+├── services/          # Integração com API
+└── types/             # TypeScript types
+```
+
+**Stack**: Next.js 14, TypeScript, TailwindCSS, React Hook Form, Zod
 
 ## 📡 API Endpoints
 
-### POST /leads
-Cria uma nova simulação enviando dados e PDFs das contas
+### `POST /leads`
+Cria nova simulação com upload de PDFs
 
-**Body (multipart/form-data):**
-```
-nomeCompleto: string
-email: string
-telefone: string (apenas números)
-contasDeEnergia: File[] (PDFs)
-```
+**Body (multipart/form-data)**:
+- `nomeCompleto`: string
+- `email`: string (único)
+- `telefone`: string (10-11 dígitos)
+- `contasDeEnergia`: File[] (PDFs)
 
-### GET /leads
-Lista todas as simulações com filtros opcionais
+### `GET /leads`
+Lista todas as simulações
 
-**Query Params:**
-- `nome`: Filtro por nome
-- `email`: Filtro por email
-- `codigoDaUnidadeConsumidora`: Filtro por código
-- `page`: Página (padrão: 1)
-- `limit`: Itens por página (padrão: 10)
+**Query Params**:
+- `nome`: string (opcional)
+- `email`: string (opcional)
+- `codigoDaUnidadeConsumidora`: string (opcional)
+- `page`: number (padrão: 1)
+- `limit`: number (padrão: 10)
 
-### GET /leads/:id
+### `GET /leads/:id`
 Retorna detalhes completos de uma simulação
 
-## 🔒 Regras de Negócio Implementadas
+**Response**: Inclui todas as unidades com histórico completo de consumo (12 meses)
 
-✅ Email único por Lead  
-✅ Código da unidade consumidora único  
-✅ Lead deve ter pelo menos 1 unidade  
-✅ Cada unidade deve ter exatamente 12 meses de histórico  
-✅ Validação de arquivos PDF (tipo, tamanho, quantidade)  
-✅ Processamento assíncrono de múltiplos PDFs  
-✅ Tratamento de erros de API externa  
+## 🔒 Regras de Negócio
 
-## 🎨 Interface do Usuário
+- ✅ Email único por lead
+- ✅ Código da unidade consumidora único
+- ✅ Mínimo de 1 unidade por lead
+- ✅ Exatamente 12 meses de histórico por unidade
+- ✅ Validação de formato de telefone e email
+- ✅ Processamento assíncrono de múltiplos PDFs
 
-### Página /simular
-- Formulário responsivo e intuitivo
-- Upload de múltiplos PDFs por drag & drop
-- Validação em tempo real
-- Preview dos arquivos selecionados
-- Estados de loading durante processamento
-- Feedback visual de sucesso/erro
+## 📊 Modelo de Dados
 
-### Página /listagem
-- Tabela responsiva de simulações
-- Filtros dinâmicos (nome, email, código)
-- Modal de detalhes completos
-- Formatação de dados (datas, telefones)
-- Estados de loading e empty state
+```
+Lead (1:N) → Unidade (1:N) → Consumo
 
-## 🧪 Validações
-
-### Backend (class-validator)
-- Validação de DTOs
-- Tipos de dados
-- Formatos (email, telefone)
-- Regras de negócio
-
-### Frontend (Zod)
-- Schema validation
-- Validação em tempo real
-- Type-safe forms
-- Feedback imediato
-
-## 📝 Decisões Arquiteturais
-
-### Clean Architecture
-Separação clara entre camadas, garantindo:
-- Testabilidade
-- Manutenibilidade
-- Independência de frameworks
-- Facilidade de evolução
-
-### Inversão de Dependência
-- Domain define interfaces
-- Infra implementa interfaces
-- Fácil substituir Prisma/MySQL
-- Fácil substituir API externa
-
-### DDD Tático
-- Entidades com comportamento
-- Value Objects
-- Agregados
-- Repositórios
-- Domain Events (preparado)
-
-## 📚 Documentação Adicional
-
-- **[PROJECT.md](./PROJECT.md)** - Documentação técnica detalhada
-- **[backend/.env.example](./backend/.env.example)** - Variáveis de ambiente
-- **[frontend/.env.example](./frontend/.env.example)** - Variáveis de ambiente
+Lead: id, nomeCompleto, email, telefone
+Unidade: id, codigoDaUnidadeConsumidora, modeloFasico, enquadramento
+Consumo: id, consumoForaPontaEmKWH, mesDoConsumo
+```
 
 ## 🐳 Docker
 
+O projeto utiliza **multi-stage builds** para otimização:
+
 ```yaml
-# 3 serviços configurados:
-- mysql: Banco de dados
-- backend: API NestJS
-- frontend: App Next.js
+Serviços:
+- mysql:    Banco de dados (porta 3306)
+- backend:  API NestJS (porta 3001)
+- frontend: Next.js App (porta 3000)
 ```
 
-Volumes persistentes para dados do MySQL.
+Todos os serviços possuem health checks e dependências configuradas.
 
-## 🔧 Scripts Úteis
+## 🎨 Interface
+
+### Página /simular
+- Formulário com validação em tempo real
+- Upload drag & drop de múltiplos PDFs
+- Preview dos arquivos selecionados
+- Feedback visual de sucesso/erro
+
+### Página /listagem
+- Tabela responsiva com:
+  - Nome, email, telefone
+  - Quantidade de unidades
+  - **Consumo total (kWh)** de todas as unidades
+  - Data de criação
+- Filtros por nome, email e código
+- Modal com detalhes completos:
+  - Informações do lead
+  - Dados de cada unidade
+  - **Tabela de histórico de consumo** (12 meses)
+  - Cálculo de total por unidade
+
+## 📝 Decisões Técnicas
+
+### Clean Architecture
+- Separação clara de responsabilidades
+- Independência de frameworks
+- Testabilidade e manutenibilidade
+
+### DDD Tático
+- Entidades com comportamento
+- Value Objects para validação
+- Repository Pattern
+- Agregados para consistência
+
+### Validação em Camadas
+- **Frontend**: Zod + React Hook Form
+- **Backend**: class-validator + regras de domínio
+
+## 📚 Documentação Adicional
+
+- `PROJECT.md`: Documentação técnica detalhada
+- `backend/.env.example`: Variáveis de ambiente do backend
+- `frontend/.env.example`: Variáveis de ambiente do frontend
+
+## 🤝 Desenvolvimento
+
+Para desenvolvimento local sem Docker:
 
 ```bash
 # Backend
-npm run start:dev       # Desenvolvimento
-npm run build           # Build
-npm run start:prod      # Produção
-npm run lint            # Linter
-npm run test            # Testes
+cd backend
+npm install
+cp .env.example .env
+npx prisma generate
+npx prisma migrate dev
+npm run start:dev
 
-# Frontend
-npm run dev             # Desenvolvimento
-npm run build           # Build
-npm run start           # Produção
-npm run lint            # Linter
+# Frontend  
+cd frontend
+npm install
+cp .env.example .env.local
+npm run dev
 ```
-
-## 📊 Estrutura do Banco de Dados
-
-```sql
-Lead (1:N) → Unidade (1:N) → Consumo
-```
-
-- **Lead**: Informações cadastrais (nome, email, telefone)
-- **Unidade**: Unidade consumidora com código único
-- **Consumo**: 12 registros mensais de consumo em kWh
-
-## 🚀 Deploy
-
-### Backend
-- Build da imagem Docker
-- Configurar variáveis de ambiente
-- Rodar migrations
-- Expor porta 3001
-
-### Frontend
-- Build otimizado Next.js
-- Configurar API_URL
-- Expor porta 3000
-
-## 🤝 Contribuindo
-
-1. Fork o projeto
-2. Crie uma branch (`git checkout -b feature/nova-feature`)
-3. Commit suas mudanças (`git commit -m 'feat: adiciona nova feature'`)
-4. Push para a branch (`git push origin feature/nova-feature`)
-5. Abra um Pull Request
-
-## 📄 Licença
-
-MIT
 
 ---
 
-Desenvolvido com ❤️ seguindo as melhores práticas de Clean Architecture e DDD
-### No backend, 3 endpoints: registrar uma nova simulação, consumir em lista, consumir por id.
-
-
-# O Desafio:
-Utilizando o seu smartphone ou desktop, João deve ser capaz de realizar uma simulação para um plano de compensação energética. <br/>
-O processo é simples, João submete um formulário contendo o seu nome, email e telefone, junto a **uma ou mais** contas de energia (que será decodificada por nossa API interna).<br/><br/>
-Uma vez submetido o formulário, o backend tem que ser capaz de criar um novo ```lead``` contendo as informações cadastrais do author, juntamente aos dados decodificados da conta de energia.
-#
-# Link para contas de energia [aqui](https://github.com/newsunenergy/desafio-dev-fullstack-12-2023/tree/main/contas-de-energia)
-
-> [!TIP]
-> A escolha de tecnologia é livre. O único requisito é que seja feito em Typescript e que o frontend seja feito em ReactJS ou NextJS. Pode adicionar frameworks ou bibliotecas da sua escolha!<br/>
-
->[!NOTE]
->Endpoint utilizado para decodificação da conta de energia. <br/>
->Sem autenticação, apenas realizar um POST com `multipart/form-data`<br/> o body deve ter o campo `"file"` contendo a conta de energia <br/>
->POST https://magic-pdf.solarium.newsun.energy/v1/magic-pdf <br/><br/>
->Content-Type: multipart/form-data <br />
-![image](https://github.com/newsunenergy/desafio-dev-fullstack-12-2023/assets/30875229/c2d784b6-d4f3-4009-b9c1-cbea7feac17d)
-
-
->[!CAUTION]
-> Não há necessidade de salvar o arquivo da conta de energia. Não será utilizado como critério de avaliação
-
-# Link para contas de energia [aqui](https://github.com/newsunenergy/desafio-dev-fullstack-12-2023/tree/main/contas-de-energia)
-
-### Frontend
-- [ ] Página para submissão do formulário ```/simular```
-- [ ] Página de consulta ```/listagem```
-
-### Backend
-- [ ] Endpoint para registrar uma nova simulação
-- [ ] Endpoint para listar todas as simulações (com opção de filtro por nome, email, codigo da unidade consumidora etc)
-- [ ] Endpoint para listar uma simulação baseado no id do lead, etc...
-- [ ] Modelar domínio com os agregados a seguir:
-
-### Diferencial
-- [ ] Fazer validação dos dados transitados na API.
-- [ ] Configurar ambiente docker para rodar a aplicação.
-
-
-      
-```ts
-export interface Lead {
-  id: string
-  nomeCompleto: string
-  email: string 
-  telefone: string
-  unidades: Unidade[]
-}
-
-export interface Unidade {
-  id: string
-  codigoDaUnidadeConsumidora: string
-  modeloFasico: 'monofasico' | 'bifasico' | 'trifasico'
-  enquadramento: 'AX' | 'B1' | 'B2' | 'B3'
-  historicoDeConsumoEmKWH: Consumo[]
-}
-
-export interface Consumo {
-  consumoForaPontaEmKWH: number
-  mesDoConsumo: Date
-}
-
-```
->[!NOTE]
-> DICA<br/>
-> ![image](https://github.com/newsunenergy/desafio-dev-fullstack-12-2023/assets/30875229/1601b2e4-f1b9-4b40-a2ae-020e342c7796)<br/>
-> `unit_key` representa `codigoDaUnidadeConsumidora` no nosso domínio<br/>
-> `chargingModel` representa `unit.enquadramento` no nosso domínio<br/>
-> `phaseModel` representa  `unit.modeloFasico` no nosso domínio<br/>
-> `consumo_fp` representa `unit.historicoDeConsumoEmKWH.consumoForaPontaEmKWH`<br/>
-> `consumo_date` representa `mesDoConsumo` <br/><br/>
-
-#
-
-# Regras
-* O email deverá ser único por `lead`
-* O codigoDaUnidadeConsumidora deve ser único.
-* Um lead deve ter no mínimo 1 `unidade`.
-* Uma `unidade` deve ter exatamente o `historicoDeConsumoEmKWH` do `Consumo` dos últimos 12 meses. Em outras palavras, `${unit.historicoDeConsumoEmKWH}` length tem que ser 12.
-
-```ts
-export interface SolicitarSimulacaoDeCompensacaoEnergeticaInput {
-  nomeCompleto: string
-  email: string
-  telefone: string
-  informacoesDaFatura: InformacaoDaFatura[]
-}
-
-export interface InformacaoDaFatura {
-    codigoDaUnidadeConsumidora: string
-    modeloFasico: string
-    enquadramento: string
-    mesDeReferencia: Date
-    consumoEmReais: number
-    historicoDeConsumoEmKWH: {
-      consumoForaPontaEmKWH: number
-      mesDoConsumo: Date
-    }[]
-}
-```
-
-# Resumo
-### Duas telas no frontend, uma com o formulário, outra com a listagem das simulações registradas (filtros, etc).
-### No backend, 3 endpoints: registrar uma nova simulação, consumir em lista, consumir por id.
-
-#
-
-# Comece
-O processo do desafio deve ser: <br />
-
-+ Faça o fork do desafio.
-+ Crie um PROJECT.md com a explicação de como devemos executar o projeto e com o máximo de detalhes possível do que foi feito.
-+ Após concluir faça um pull request
+**Desenvolvido com Clean Architecture, DDD e TypeScript**
 
