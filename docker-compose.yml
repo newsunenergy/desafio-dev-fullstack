@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: desafio-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: desafio_db
+      MYSQL_USER: desafio_user
+      MYSQL_PASSWORD: desafio_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - desafio-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: desafio-backend
+    restart: always
+    environment:
+      DATABASE_URL: mysql://desafio_user:desafio_pass@mysql:3306/desafio_db
+      PORT: 3001
+      FRONTEND_URL: http://localhost:3000
+      MAGIC_PDF_API_URL: https://magic-pdf.solarium.newsun.energy/v1/magic-pdf
+    ports:
+      - "3001:3001"
+    depends_on:
+      - mysql
+    networks:
+      - desafio-network
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: desafio-frontend
+    restart: always
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:3001
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - desafio-network
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+
+volumes:
+  mysql_data:
+
+networks:
+  desafio-network:
+    driver: bridge
