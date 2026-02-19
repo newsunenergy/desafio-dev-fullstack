@@ -34,11 +34,21 @@ export default function SimularPage() {
       setIsSubmitting(true)
       setAlert(null)
 
+      // Validar arquivos selecionados
+      if (selectedFiles.length === 0) {
+        setAlert({
+          type: 'error',
+          message: 'Selecione pelo menos uma conta de energia',
+        })
+        setIsSubmitting(false)
+        return
+      }
+
       await leadService.create({
         nomeCompleto: data.nomeCompleto,
         email: data.email,
         telefone: data.telefone,
-        contasDeEnergia: Array.from(data.contasDeEnergia),
+        contasDeEnergia: selectedFiles,
       })
 
       setAlert({
@@ -189,7 +199,6 @@ export default function SimularPage() {
                     >
                       <span>Selecione os arquivos</span>
                       <input
-                        {...register('contasDeEnergia')}
                         id="contasDeEnergia"
                         type="file"
                         multiple
