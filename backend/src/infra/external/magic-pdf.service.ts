@@ -1,7 +1,7 @@
 import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import axios, { AxiosInstance } from 'axios';
-import FormData from 'form-data';
+import * as FormData from 'form-data';
 import {
   IMagicPdfService,
   MagicPdfResponse,
