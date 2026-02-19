@@ -89,12 +89,17 @@ export class MagicPdfService implements IMagicPdfService {
 
     if (
       !data.consumption_history ||
-      data.consumption_history.length !== 12
+      data.consumption_history.length < 1
     ) {
       throw new HttpException(
-        'PDF deve conter exatamente 12 meses de histórico',
+        'PDF deve conter histórico de consumo',
         HttpStatus.BAD_REQUEST,
       );
+    }
+
+    // Limitar a 12 meses mais recentes se vier mais
+    if (data.consumption_history.length > 12) {
+      data.consumption_history = data.consumption_history.slice(0, 12);
     }
   }
 
