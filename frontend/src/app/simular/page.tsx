@@ -118,6 +118,7 @@ export default function SimularPage() {
                 className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200 text-gray-900 bg-white"
                 placeholder="João da Silva"
                 disabled={isSubmitting}
+                style={{ color: '#111827', backgroundColor: '#ffffff' }}
               />
               {errors.nomeCompleto && (
                 <p className="mt-1 text-sm text-red-600">{errors.nomeCompleto.message}</p>
@@ -135,6 +136,7 @@ export default function SimularPage() {
                 className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200 text-gray-900 bg-white"
                 placeholder="joao@email.com"
                 disabled={isSubmitting}
+                style={{ color: '#111827', backgroundColor: '#ffffff' }}
               />
               {errors.email && (
                 <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
@@ -153,6 +155,7 @@ export default function SimularPage() {
                 placeholder="11999999999"
                 maxLength={11}
                 disabled={isSubmitting}
+                style={{ color: '#111827', backgroundColor: '#ffffff' }}
               />
               {errors.telefone && (
                 <p className="mt-1 text-sm text-red-600">{errors.telefone.message}</p>
