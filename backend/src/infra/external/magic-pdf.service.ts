@@ -4,6 +4,7 @@ import axios, { AxiosInstance } from 'axios';
 import * as FormData from 'form-data';
 import {
   IMagicPdfService,
+  MagicPdfApiResponse,
   MagicPdfResponse,
 } from './magic-pdf.interface';
 
@@ -30,7 +31,7 @@ export class MagicPdfService implements IMagicPdfService {
         contentType: 'application/pdf',
       });
 
-      const response = await this.axiosInstance.post<MagicPdfResponse>(
+      const response = await this.axiosInstance.post<MagicPdfApiResponse>(
         this.apiUrl,
         formData,
         {
@@ -40,14 +41,30 @@ export class MagicPdfService implements IMagicPdfService {
         },
       );
 
-      this.validateResponse(response.data);
+      // Mapear 'invoice' da API para 'consumption_history' interno
+      const mapped: MagicPdfResponse = {
+        unit_key: response.data.unit_key,
+        chargingModel: response.data.chargingModel,
+        phaseModel: response.data.phaseModel,
+        consumption_history: (response.data.invoice || []).map((item) => ({
+          consumo_fp: item.consumo_fp,
+          consumo_date: item.consumo_date,
+        })),
+      };
 
-      return response.data;
+      this.validateResponse(mapped);
+
+      return mapped;
     } catch (error: any) {
+      // Re-throw HttpExceptions sem modificar
+      if (error instanceof HttpException) {
+        throw error;
+      }
+
       if (error.response) {
         throw new HttpException(
           `Erro ao decodificar PDF: ${error.response.data?.message || error.message}`,
-          error.response.status,
+          error.response.status || HttpStatus.BAD_GATEWAY,
         );
       }
 
