@@ -1,0 +1,126 @@
+import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import axios, { AxiosInstance } from 'axios';
+import FormData from 'form-data';
+import {
+  IMagicPdfService,
+  MagicPdfResponse,
+} from './magic-pdf.interface';
+
+@Injectable()
+export class MagicPdfService implements IMagicPdfService {
+  private readonly axiosInstance: AxiosInstance;
+  private readonly apiUrl: string;
+
+  constructor(private readonly configService: ConfigService) {
+    this.apiUrl =
+      this.configService.get<string>('MAGIC_PDF_API_URL') ||
+      'https://magic-pdf.solarium.newsun.energy/v1/magic-pdf';
+
+    this.axiosInstance = axios.create({
+      timeout: 30000, // 30 segundos
+    });
+  }
+
+  async decodePdf(file: Buffer, filename: string): Promise<MagicPdfResponse> {
+    try {
+      const formData = new FormData();
+      formData.append('file', file, {
+        filename,
+        contentType: 'application/pdf',
+      });
+
+      const response = await this.axiosInstance.post<MagicPdfResponse>(
+        this.apiUrl,
+        formData,
+        {
+          headers: {
+            ...formData.getHeaders(),
+          },
+        },
+      );
+
+      this.validateResponse(response.data);
+
+      return response.data;
+    } catch (error: any) {
+      if (error.response) {
+        throw new HttpException(
+          `Erro ao decodificar PDF: ${error.response.data?.message || error.message}`,
+          error.response.status,
+        );
+      }
+
+      if (error.code === 'ECONNABORTED') {
+        throw new HttpException(
+          'Timeout ao processar PDF. Tente novamente.',
+          HttpStatus.REQUEST_TIMEOUT,
+        );
+      }
+
+      throw new HttpException(
+        `Erro ao processar PDF: ${error.message}`,
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
+    }
+  }
+
+  private validateResponse(data: MagicPdfResponse): void {
+    if (!data.unit_key) {
+      throw new HttpException(
+        'PDF não contém código da unidade consumidora',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    if (!data.phaseModel) {
+      throw new HttpException(
+        'PDF não contém modelo fásico',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    if (!data.chargingModel) {
+      throw new HttpException(
+        'PDF não contém enquadramento',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    if (
+      !data.consumption_history ||
+      data.consumption_history.length !== 12
+    ) {
+      throw new HttpException(
+        'PDF deve conter exatamente 12 meses de histórico',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+  }
+
+  mapToModeloFasico(phaseModel: string): 'monofasico' | 'bifasico' | 'trifasico' {
+    const normalized = phaseModel.toLowerCase().trim();
+    
+    if (normalized.includes('mono')) return 'monofasico';
+    if (normalized.includes('bi')) return 'bifasico';
+    if (normalized.includes('tri')) return 'trifasico';
+
+    throw new HttpException(
+      `Modelo fásico inválido: ${phaseModel}`,
+      HttpStatus.BAD_REQUEST,
+    );
+  }
+
+  mapToEnquadramento(chargingModel: string): 'A4' | 'B1' | 'B2' | 'B3' {
+    const normalized = chargingModel.toUpperCase().trim();
+    
+    if (['A4', 'B1', 'B2', 'B3'].includes(normalized)) {
+      return normalized as 'A4' | 'B1' | 'B2' | 'B3';
+    }
+
+    throw new HttpException(
+      `Enquadramento inválido: ${chargingModel}`,
+      HttpStatus.BAD_REQUEST,
+    );
+  }
+}
