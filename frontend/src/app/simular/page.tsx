@@ -53,6 +53,7 @@ export default function SimularPage() {
       reset()
       setSelectedFiles([])
     } catch (error: any) {
+      setAlert(error);
       setAlert({
         type: 'error',
         message: error.response?.data?.message || 'Erro ao criar simulação. Tente novamente.',
