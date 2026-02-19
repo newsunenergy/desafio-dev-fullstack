@@ -1,28 +1,310 @@
-# NewSun Energy Brazil
-## Processo de recrutamento
+# ⚡ Desafio Fullstack - Sistema de Compensação Energética
 
-Olá dev, bem vindo ao nosso processo de recrutamento para desenvolvedor Full Stack!
+> **Status**: ✅ Desenvolvimento Completo - Pronto para Produção
 
-### Sobre a vaga
-* 100% Remoto
-* Flexibilidade no horário de trabalho
+## 📋 Sobre o Projeto
 
-### Requisitos para a vaga
-Conhecimentos sólidos em:
+Sistema fullstack completo de simulação de compensação energética desenvolvido com **Clean Architecture**, **DDD Tático** e **melhores práticas de desenvolvimento**.
 
-* Typescript (com nodejs)
-* ReactJS/NextJS
-* Estilização com tailwindCSS ou @chakra-ui
-* MySQL (utilizando algum ORM: prisma, typeORM, etc...)
-* Consumir e Servir aplicações RESTful
+O sistema permite que usuários façam upload de contas de energia em PDF, que são automaticamente processadas por uma API externa, e todas as informações são armazenadas seguindo regras de negócio rigorosas.
 
-Desejável:
-* NestJS
-* Docker
-* Noções de Clean Architeture 
+## 🎯 Funcionalidades
 
-# Resumo
-### Duas telas no frontend, uma com o formulário, outra com a listagem das simulações registradas (filtros, etc).
+✅ Upload de múltiplas contas de energia (PDF)  
+✅ Processamento automático via API externa  
+✅ Validação de dados no frontend e backend  
+✅ Listagem de simulações com filtros avançados  
+✅ Visualização detalhada de cada simulação  
+✅ Tratamento global de erros  
+✅ Logging estruturado  
+✅ Docker para desenvolvimento e produção  
+
+## 🏗️ Arquitetura
+
+### Backend - Clean Architecture + DDD
+
+```
+src/
+├── domain/              # Camada de Domínio
+│   ├── entities/        # Entidades com regras de negócio
+│   ├── value-objects/   # Value Objects (Email, Telefone)
+│   ├── repositories/    # Interfaces de repositório
+│   └── exceptions/      # Exceções de domínio
+├── application/         # Camada de Aplicação
+│   ├── use-cases/       # Casos de uso (CriarLead, ListarLeads, etc)
+│   └── dtos/            # Data Transfer Objects
+├── infra/               # Camada de Infraestrutura
+│   ├── database/        # Prisma + MySQL
+│   ├── repositories/    # Implementações concretas
+│   ├── external/        # Integrações externas (Magic PDF)
+│   ├── filters/         # Filtros de exceção
+│   └── interceptors/    # Interceptors (Logging)
+└── presentation/        # Camada de Apresentação
+    └── controllers/     # Controllers REST
+```
+
+### Frontend - Next.js 14
+
+```
+src/
+├── app/                 # Pages (App Router)
+│   ├── simular/         # Formulário de criação
+│   └── listagem/        # Tabela com filtros
+├── components/          # Componentes reutilizáveis
+├── services/            # Integração com API
+├── types/               # Tipos TypeScript
+└── lib/                 # Utilitários e validações
+```
+
+## 🚀 Stack Tecnológica
+
+### Backend
+- **Node.js 20+** + **TypeScript**
+- **NestJS** - Framework enterprise
+- **Prisma ORM** - Type-safe database client
+- **MySQL 8.0** - Banco de dados relacional
+- **class-validator** - Validação de DTOs
+- **Axios** - Cliente HTTP
+- **Docker** - Containerização
+
+### Frontend
+- **Next.js 14+** - React framework com App Router
+- **TypeScript** - Type safety
+- **TailwindCSS** - Utility-first CSS
+- **React Hook Form** - Gerenciamento de formulários
+- **Zod** - Schema validation
+- **Axios** - Cliente HTTP
+
+## 📦 Instalação e Execução
+
+### Pré-requisitos
+- Node.js 20+
+- Docker e Docker Compose
+- Git
+
+### Opção 1: Com Docker (Recomendado)
+
+```bash
+# Clone o repositório
+git clone <url-do-repo>
+cd desafio-dev-fullstack
+
+# Inicie todos os serviços
+docker-compose up -d
+
+# Acesse:
+# Frontend: http://localhost:3000
+# Backend: http://localhost:3001
+# MySQL: localhost:3306
+```
+
+### Opção 2: Desenvolvimento Local
+
+#### Backend
+```bash
+cd backend
+
+# Instalar dependências
+npm install
+
+# Configurar variáveis de ambiente
+cp .env.example .env
+
+# Gerar Prisma Client
+npx prisma generate
+
+# Rodar migrations
+npx prisma migrate dev
+
+# Iniciar em modo desenvolvimento
+npm run start:dev
+```
+
+#### Frontend
+```bash
+cd frontend
+
+# Instalar dependências
+npm install
+
+# Configurar variáveis de ambiente
+cp .env.example .env
+
+# Iniciar em modo desenvolvimento
+npm run dev
+```
+
+### Script Auxiliar
+
+```bash
+# Tornar executável
+chmod +x dev.sh
+
+# Executar
+./dev.sh
+```
+
+## 📡 API Endpoints
+
+### POST /leads
+Cria uma nova simulação enviando dados e PDFs das contas
+
+**Body (multipart/form-data):**
+```
+nomeCompleto: string
+email: string
+telefone: string (apenas números)
+contasDeEnergia: File[] (PDFs)
+```
+
+### GET /leads
+Lista todas as simulações com filtros opcionais
+
+**Query Params:**
+- `nome`: Filtro por nome
+- `email`: Filtro por email
+- `codigoDaUnidadeConsumidora`: Filtro por código
+- `page`: Página (padrão: 1)
+- `limit`: Itens por página (padrão: 10)
+
+### GET /leads/:id
+Retorna detalhes completos de uma simulação
+
+## 🔒 Regras de Negócio Implementadas
+
+✅ Email único por Lead  
+✅ Código da unidade consumidora único  
+✅ Lead deve ter pelo menos 1 unidade  
+✅ Cada unidade deve ter exatamente 12 meses de histórico  
+✅ Validação de arquivos PDF (tipo, tamanho, quantidade)  
+✅ Processamento assíncrono de múltiplos PDFs  
+✅ Tratamento de erros de API externa  
+
+## 🎨 Interface do Usuário
+
+### Página /simular
+- Formulário responsivo e intuitivo
+- Upload de múltiplos PDFs por drag & drop
+- Validação em tempo real
+- Preview dos arquivos selecionados
+- Estados de loading durante processamento
+- Feedback visual de sucesso/erro
+
+### Página /listagem
+- Tabela responsiva de simulações
+- Filtros dinâmicos (nome, email, código)
+- Modal de detalhes completos
+- Formatação de dados (datas, telefones)
+- Estados de loading e empty state
+
+## 🧪 Validações
+
+### Backend (class-validator)
+- Validação de DTOs
+- Tipos de dados
+- Formatos (email, telefone)
+- Regras de negócio
+
+### Frontend (Zod)
+- Schema validation
+- Validação em tempo real
+- Type-safe forms
+- Feedback imediato
+
+## 📝 Decisões Arquiteturais
+
+### Clean Architecture
+Separação clara entre camadas, garantindo:
+- Testabilidade
+- Manutenibilidade
+- Independência de frameworks
+- Facilidade de evolução
+
+### Inversão de Dependência
+- Domain define interfaces
+- Infra implementa interfaces
+- Fácil substituir Prisma/MySQL
+- Fácil substituir API externa
+
+### DDD Tático
+- Entidades com comportamento
+- Value Objects
+- Agregados
+- Repositórios
+- Domain Events (preparado)
+
+## 📚 Documentação Adicional
+
+- **[PROJECT.md](./PROJECT.md)** - Documentação técnica detalhada
+- **[backend/.env.example](./backend/.env.example)** - Variáveis de ambiente
+- **[frontend/.env.example](./frontend/.env.example)** - Variáveis de ambiente
+
+## 🐳 Docker
+
+```yaml
+# 3 serviços configurados:
+- mysql: Banco de dados
+- backend: API NestJS
+- frontend: App Next.js
+```
+
+Volumes persistentes para dados do MySQL.
+
+## 🔧 Scripts Úteis
+
+```bash
+# Backend
+npm run start:dev       # Desenvolvimento
+npm run build           # Build
+npm run start:prod      # Produção
+npm run lint            # Linter
+npm run test            # Testes
+
+# Frontend
+npm run dev             # Desenvolvimento
+npm run build           # Build
+npm run start           # Produção
+npm run lint            # Linter
+```
+
+## 📊 Estrutura do Banco de Dados
+
+```sql
+Lead (1:N) → Unidade (1:N) → Consumo
+```
+
+- **Lead**: Informações cadastrais (nome, email, telefone)
+- **Unidade**: Unidade consumidora com código único
+- **Consumo**: 12 registros mensais de consumo em kWh
+
+## 🚀 Deploy
+
+### Backend
+- Build da imagem Docker
+- Configurar variáveis de ambiente
+- Rodar migrations
+- Expor porta 3001
+
+### Frontend
+- Build otimizado Next.js
+- Configurar API_URL
+- Expor porta 3000
+
+## 🤝 Contribuindo
+
+1. Fork o projeto
+2. Crie uma branch (`git checkout -b feature/nova-feature`)
+3. Commit suas mudanças (`git commit -m 'feat: adiciona nova feature'`)
+4. Push para a branch (`git push origin feature/nova-feature`)
+5. Abra um Pull Request
+
+## 📄 Licença
+
+MIT
+
+---
+
+Desenvolvido com ❤️ seguindo as melhores práticas de Clean Architecture e DDD
 ### No backend, 3 endpoints: registrar uma nova simulação, consumir em lista, consumir por id.
 
 
@@ -139,5 +421,3 @@ O processo do desafio deve ser: <br />
 + Crie um PROJECT.md com a explicação de como devemos executar o projeto e com o máximo de detalhes possível do que foi feito.
 + Após concluir faça um pull request
 
-Qualquer dúvida entre em contato por email.
-paulo.santana@newsun.energy
