@@ -21,11 +21,11 @@ export const createLeadSchema = z.object({
     .refine((files) => files?.length > 0, 'Pelo menos uma conta deve ser enviada')
     .refine((files) => files?.length <= 10, 'Máximo de 10 contas permitidas')
     .refine(
-      (files) => !files || Array.from(files).every((file: File) => file.type === 'application/pdf'),
+      (files) => !files || Array.from(files as any).every((file: any) => file.type === 'application/pdf'),
       'Apenas arquivos PDF são permitidos'
     )
     .refine(
-      (files) => !files || Array.from(files).every((file: File) => file.size <= 10 * 1024 * 1024),
+      (files) => !files || Array.from(files as any).every((file: any) => file.size <= 10 * 1024 * 1024),
       'Cada arquivo deve ter no máximo 10MB'
     ),
 })

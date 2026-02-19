@@ -1,4 +1,4 @@
-import { IsString, IsEmail, IsNotEmpty, MinLength, Matches } from 'class-validator';
+import { IsString, IsEmail, IsNotEmpty, MinLength, Matches, IsOptional } from 'class-validator';
 
 export class CreateLeadDto {
   @IsString()
@@ -19,16 +19,21 @@ export class CreateLeadDto {
 }
 
 export class ListLeadsQueryDto {
+  @IsOptional()
   @IsString()
   nome?: string;
 
+  @IsOptional()
   @IsString()
   email?: string;
 
+  @IsOptional()
   @IsString()
   codigoDaUnidadeConsumidora?: string;
 
+  @IsOptional()
   page?: number;
 
+  @IsOptional()
   limit?: number;
 }

@@ -23,7 +23,14 @@ RUN npm run build
 # Imagem de produção
 FROM node:20-alpine AS production
 
+# Instalar OpenSSL para Prisma
+RUN apk add --no-cache openssl
+
 WORKDIR /app
+
+# Criar usuário não-root
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S nestjs -u 1001
 
 # Copiar dependências e build
 COPY --from=builder /app/node_modules ./node_modules
@@ -31,14 +38,13 @@ COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/package*.json ./
 
-# Gerar Prisma Client novamente na imagem final
-RUN npx prisma generate
-
-# Criar usuário não-root
-RUN addgroup -g 1001 -S nodejs && \
-    adduser -S nestjs -u 1001
+# Ajustar permissões
+RUN chown -R nestjs:nodejs /app
 
 USER nestjs
+
+# Gerar Prisma Client como usuário nestjs
+RUN npx prisma generate
 
 EXPOSE 3001
 
