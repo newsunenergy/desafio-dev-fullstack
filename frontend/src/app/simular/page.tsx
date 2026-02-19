@@ -115,7 +115,7 @@ export default function SimularPage() {
                 {...register('nomeCompleto')}
                 type="text"
                 id="nomeCompleto"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200 text-gray-900 bg-white"
                 placeholder="João da Silva"
                 disabled={isSubmitting}
               />
@@ -132,7 +132,7 @@ export default function SimularPage() {
                 {...register('email')}
                 type="email"
                 id="email"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200 text-gray-900 bg-white"
                 placeholder="joao@email.com"
                 disabled={isSubmitting}
               />
@@ -149,7 +149,7 @@ export default function SimularPage() {
                 {...register('telefone')}
                 type="tel"
                 id="telefone"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200 text-gray-900 bg-white"
                 placeholder="11999999999"
                 maxLength={11}
                 disabled={isSubmitting}
