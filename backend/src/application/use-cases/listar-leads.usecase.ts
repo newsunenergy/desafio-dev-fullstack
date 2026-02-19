@@ -28,9 +28,23 @@ export class ListarLeadsUseCase {
         nomeCompleto: lead.nomeCompleto,
         email: lead.email,
         telefone: lead.telefone,
-        quantidadeUnidades: lead.getQuantidadeUnidades(),
-        consumoTotal: lead.getConsumoTotalTodasUnidades(),
+        unidades: lead.unidades.map((unidade) => ({
+          id: unidade.id,
+          codigoDaUnidadeConsumidora: unidade.codigoDaUnidadeConsumidora,
+          modeloFasico: unidade.modeloFasico,
+          enquadramento: unidade.enquadramento,
+          historicoDeConsumo: unidade.historicoDeConsumo.map((consumo) => ({
+            id: consumo.id,
+            consumoForaPontaEmKWH: consumo.consumoForaPontaEmKWH,
+            mesDoConsumo: consumo.mesDoConsumo.toISOString(),
+            createdAt: consumo.createdAt.toISOString(),
+            updatedAt: consumo.updatedAt.toISOString(),
+          })),
+          createdAt: unidade.createdAt.toISOString(),
+          updatedAt: unidade.updatedAt.toISOString(),
+        })),
         createdAt: lead.createdAt.toISOString(),
+        updatedAt: lead.updatedAt.toISOString(),
       })),
     };
   }

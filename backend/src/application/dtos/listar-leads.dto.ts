@@ -12,8 +12,22 @@ export interface ListarLeadsOutputDTO {
     nomeCompleto: string;
     email: string;
     telefone: string;
-    quantidadeUnidades: number;
-    consumoTotal: number;
+    unidades: {
+      id: string;
+      codigoDaUnidadeConsumidora: string;
+      modeloFasico: string;
+      enquadramento: string;
+      historicoDeConsumo: {
+        id: string;
+        consumoForaPontaEmKWH: number;
+        mesDoConsumo: string;
+        createdAt: string;
+        updatedAt: string;
+      }[];
+      createdAt: string;
+      updatedAt: string;
+    }[];
     createdAt: string;
+    updatedAt: string;
   }[];
 }
