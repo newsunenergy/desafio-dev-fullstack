@@ -33,8 +33,11 @@ export default function ListagemPage() {
         }),
       })
       
+      console.log('Leads recebidos:', data)
+      console.log('Total de leads:', data?.length)
       setLeads(data)
     } catch (err: any) {
+      console.error('Erro ao carregar leads:', err)
       setError(err.response?.data?.message || 'Erro ao carregar leads')
     } finally {
       setIsLoading(false)
@@ -172,6 +175,9 @@ export default function ListagemPage() {
                     Unidades
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Consumo Total
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Data
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -195,6 +201,15 @@ export default function ListagemPage() {
                       <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-primary-100 text-primary-800">
                         {lead.unidades.length}
                       </span>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm font-medium text-gray-900">
+                        {lead.unidades
+                          .reduce((total, unidade) => 
+                            total + unidade.historicoDeConsumo.reduce((sum, c) => sum + c.consumoForaPontaEmKWH, 0)
+                          , 0)
+                          .toLocaleString('pt-BR')} kWh
+                      </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {formatDate(lead.createdAt)}
@@ -256,7 +271,7 @@ export default function ListagemPage() {
                 {selectedLead.unidades.map((unidade, index) => (
                   <div key={unidade.id} className="border border-gray-200 rounded-lg p-4 mb-3">
                     <h5 className="font-semibold text-primary-600 mb-2">Unidade {index + 1}</h5>
-                    <div className="grid grid-cols-2 gap-3 text-sm">
+                    <div className="grid grid-cols-2 gap-3 text-sm mb-3">
                       <div>
                         <p className="text-gray-500">Código:</p>
                         <p className="font-medium">{unidade.codigoDaUnidadeConsumidora}</p>
@@ -272,6 +287,42 @@ export default function ListagemPage() {
                       <div>
                         <p className="text-gray-500">Histórico:</p>
                         <p className="font-medium">{unidade.historicoDeConsumo.length} meses</p>
+                      </div>
+                    </div>
+                    
+                    <div className="mt-3 border-t pt-3">
+                      <h6 className="text-sm font-semibold text-gray-700 mb-2">Histórico de Consumo (kWh)</h6>
+                      <div className="max-h-48 overflow-y-auto">
+                        <table className="min-w-full text-xs">
+                          <thead className="bg-gray-50 sticky top-0">
+                            <tr>
+                              <th className="px-2 py-1 text-left text-gray-600">Mês</th>
+                              <th className="px-2 py-1 text-right text-gray-600">Consumo (kWh)</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-gray-100">
+                            {unidade.historicoDeConsumo
+                              .sort((a, b) => new Date(b.mesDoConsumo).getTime() - new Date(a.mesDoConsumo).getTime())
+                              .map((consumo) => (
+                              <tr key={consumo.id} className="hover:bg-gray-50">
+                                <td className="px-2 py-1">{formatDate(consumo.mesDoConsumo)}</td>
+                                <td className="px-2 py-1 text-right font-medium">
+                                  {consumo.consumoForaPontaEmKWH.toLocaleString('pt-BR')}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                          <tfoot className="bg-gray-50 font-semibold">
+                            <tr>
+                              <td className="px-2 py-1">Total</td>
+                              <td className="px-2 py-1 text-right">
+                                {unidade.historicoDeConsumo
+                                  .reduce((sum, c) => sum + c.consumoForaPontaEmKWH, 0)
+                                  .toLocaleString('pt-BR')} kWh
+                              </td>
+                            </tr>
+                          </tfoot>
+                        </table>
                       </div>
                     </div>
                   </div>
