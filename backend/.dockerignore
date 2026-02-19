@@ -1,0 +1,15 @@
+node_modules
+dist
+.env
+.git
+.gitignore
+README.md
+*.md
+.vscode
+.idea
+coverage
+.nyc_output
+.DS_Store
+npm-debug.log
+yarn-error.log
+.eslintcache
