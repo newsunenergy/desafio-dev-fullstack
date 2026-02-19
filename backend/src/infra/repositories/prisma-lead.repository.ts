@@ -114,7 +114,7 @@ export class PrismaLeadRepository implements ILeadRepository {
       },
     });
 
-    return prismaLeads.map((prismaLead) =>
+    return prismaLeads.map((prismaLead: any) =>
       PrismaLeadMapper.toDomain(prismaLead),
     );
   }

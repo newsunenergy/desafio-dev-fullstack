@@ -1,5 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { ILeadRepository } from '@domain/repositories/lead.repository.interface';
+import { LEAD_REPOSITORY_TOKEN } from '@domain/repositories/repository.tokens';
 import {
   ListarLeadsInputDTO,
   ListarLeadsOutputDTO,
@@ -7,7 +8,10 @@ import {
 
 @Injectable()
 export class ListarLeadsUseCase {
-  constructor(private readonly leadRepository: ILeadRepository) {}
+  constructor(
+    @Inject(LEAD_REPOSITORY_TOKEN)
+    private readonly leadRepository: ILeadRepository,
+  ) {}
 
   async execute(input?: ListarLeadsInputDTO): Promise<ListarLeadsOutputDTO> {
     const leads = await this.leadRepository.findAll({

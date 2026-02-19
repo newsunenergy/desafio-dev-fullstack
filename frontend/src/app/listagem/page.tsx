@@ -20,10 +20,6 @@ export default function ListagemPage() {
     codigoDaUnidadeConsumidora: '',
   })
 
-  useEffect(() => {
-    fetchLeads()
-  }, [])
-
   const fetchLeads = async () => {
     try {
       setIsLoading(true)
@@ -53,6 +49,10 @@ export default function ListagemPage() {
     setFilters({ nome: '', email: '', codigoDaUnidadeConsumidora: '' })
     setTimeout(() => fetchLeads(), 100)
   }
+
+  useEffect(() => {
+    fetchLeads()
+  }, [])
 
   const handleViewDetails = async (id: string) => {
     try {

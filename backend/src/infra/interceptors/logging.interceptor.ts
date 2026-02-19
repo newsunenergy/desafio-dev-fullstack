@@ -31,7 +31,7 @@ export class LoggingInterceptor implements NestInterceptor {
           const responseTime = Date.now() - now;
           this.logger.log(`← ${method} ${url} ${responseTime}ms`);
         },
-        error: (error) => {
+        error: (error: any) => {
           const responseTime = Date.now() - now;
           this.logger.error(
             `← ${method} ${url} ${responseTime}ms - Error: ${error.message}`,

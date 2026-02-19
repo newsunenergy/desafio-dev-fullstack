@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { LeadController } from './lead.controller';
+import { LeadController } from './controllers/lead.controller';
 import { UseCasesModule } from '@application/use-cases/use-cases.module';
 import { MagicPdfService } from '@infra/external/magic-pdf.service';
 

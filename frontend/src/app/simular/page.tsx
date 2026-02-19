@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
@@ -14,6 +14,11 @@ export default function SimularPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [alert, setAlert] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
   const [selectedFiles, setSelectedFiles] = useState<File[]>([])
+  const [isMounted, setIsMounted] = useState(false)
+
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
 
   const {
     register,
@@ -67,10 +72,20 @@ export default function SimularPage() {
     const newFiles = selectedFiles.filter((_, i) => i !== index)
     setSelectedFiles(newFiles)
     
-    const dataTransfer = new DataTransfer()
-    newFiles.forEach(file => dataTransfer.items.add(file))
-    const input = document.querySelector('input[type="file"]') as HTMLInputElement
-    if (input) input.files = dataTransfer.files
+    if (typeof window !== 'undefined' && window.DataTransfer) {
+      const dataTransfer = new DataTransfer()
+      newFiles.forEach(file => dataTransfer.items.add(file))
+      const input = document.querySelector('input[type="file"]') as HTMLInputElement
+      if (input) input.files = dataTransfer.files
+    }
+  }
+
+  if (!isMounted) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <LoadingSpinner />
+      </div>
+    )
   }
 
   return (
@@ -185,8 +200,8 @@ export default function SimularPage() {
                   <p className="text-xs text-gray-500">PDF até 10MB cada (máximo 10 arquivos)</p>
                 </div>
               </div>
-              {errors.contasDeEnergia && (
-                <p className="mt-1 text-sm text-red-600">{errors.contasDeEnergia.message}</p>
+              {errors.contasDeEnergia?.message && (
+                <p className="mt-1 text-sm text-red-600">{String(errors.contasDeEnergia.message)}</p>
               )}
 
               {selectedFiles.length > 0 && (

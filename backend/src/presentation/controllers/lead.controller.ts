@@ -30,7 +30,7 @@ export class LeadController {
   @UseInterceptors(FilesInterceptor('contasDeEnergia', 10))
   async create(
     @Body() body: CreateLeadDto,
-    @UploadedFiles() files: Express.Multer.File[],
+    @UploadedFiles() files: Array<Express.Multer.File>,
   ) {
     try {
       if (!files || files.length === 0) {

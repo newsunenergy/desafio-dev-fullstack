@@ -11,9 +11,9 @@ type PrismaLeadWithRelations = PrismaLead & {
 
 export class PrismaLeadMapper {
   static toDomain(prismaLead: PrismaLeadWithRelations): Lead {
-    const unidades = prismaLead.unidades.map((prismaUnidade) => {
+    const unidades = prismaLead.unidades.map((prismaUnidade: any) => {
       const consumos = prismaUnidade.historicoDeConsumo.map(
-        (prismaConsumo) =>
+        (prismaConsumo: any) =>
           new Consumo(
             prismaConsumo.id,
             prismaConsumo.consumoForaPontaEmKWH,

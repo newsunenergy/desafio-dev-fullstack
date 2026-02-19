@@ -1,9 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { Lead } from '@domain/entities/lead.entity';
 import { Unidade } from '@domain/entities/unidade.entity';
 import { Consumo } from '@domain/entities/consumo.entity';
 import { ILeadRepository } from '@domain/repositories/lead.repository.interface';
+import { LEAD_REPOSITORY_TOKEN } from '@domain/repositories/repository.tokens';
 import {
   UniqueConstraintException,
   BusinessRuleException,
@@ -15,7 +16,10 @@ import {
 
 @Injectable()
 export class CriarLeadUseCase {
-  constructor(private readonly leadRepository: ILeadRepository) {}
+  constructor(
+    @Inject(LEAD_REPOSITORY_TOKEN)
+    private readonly leadRepository: ILeadRepository,
+  ) {}
 
   async execute(input: CriarLeadInputDTO): Promise<CriarLeadOutputDTO> {
     // Validar email único

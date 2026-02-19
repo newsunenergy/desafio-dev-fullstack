@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { ILeadRepository } from '@domain/repositories/lead.repository.interface';
+import { LEAD_REPOSITORY_TOKEN } from '@domain/repositories/repository.tokens';
 import { PrismaLeadRepository } from './prisma-lead.repository';
 import { PrismaModule } from '../database/prisma/prisma.module';
 
@@ -7,10 +7,10 @@ import { PrismaModule } from '../database/prisma/prisma.module';
   imports: [PrismaModule],
   providers: [
     {
-      provide: ILeadRepository,
+      provide: LEAD_REPOSITORY_TOKEN,
       useClass: PrismaLeadRepository,
     },
   ],
-  exports: [ILeadRepository],
+  exports: [LEAD_REPOSITORY_TOKEN],
 })
 export class RepositoryModule {}
