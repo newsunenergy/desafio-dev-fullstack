@@ -213,8 +213,8 @@ export default function SimularPage() {
                   <p className="text-xs text-gray-500">PDF até 10MB cada (máximo 10 arquivos)</p>
                 </div>
               </div>
-              {errors.contasDeEnergia?.message && (
-                <p className="mt-1 text-sm text-red-600">{String(errors.contasDeEnergia.message)}</p>
+              {selectedFiles.length === 0 && isSubmitting && (
+                <p className="mt-1 text-sm text-red-600">Pelo menos uma conta deve ser enviada</p>
               )}
 
               {selectedFiles.length > 0 && (

@@ -21,12 +21,12 @@ export const leadService = {
   },
 
   async list(filters?: LeadFilters): Promise<Lead[]> {
-    const response = await api.get<Lead[]>('/leads', { params: filters })
-    return response.data
+    const response = await api.get<{ statusCode: number; data: { leads: Lead[] } }>('/leads', { params: filters })
+    return response.data.data.leads
   },
 
   async getById(id: string): Promise<Lead> {
-    const response = await api.get<Lead>(`/leads/${id}`)
-    return response.data
+    const response = await api.get<{ statusCode: number; data: Lead }>(`/leads/${id}`)
+    return response.data.data
   },
 }
